@@ -1363,6 +1363,8 @@ RefPtr<CSSStyleValue> Parser::parse_single_background_position_x_or_y_value(Toke
                 transaction.commit();
                 return EdgeStyleValue::create(relative_edge, {});
             }
+            if (value->is_keyword())
+                return {};
         }
     }
 
@@ -1657,6 +1659,10 @@ RefPtr<CSSStyleValue> Parser::parse_border_radius_shorthand_value(TokenStream<Co
         auto maybe_dimension = parse_length_percentage(tokens);
         if (!maybe_dimension.has_value())
             return nullptr;
+        if (maybe_dimension->is_length() && !property_accepts_length(PropertyID::BorderRadius, maybe_dimension->length()))
+            return nullptr;
+        if (maybe_dimension->is_percentage() && !property_accepts_percentage(PropertyID::BorderRadius, maybe_dimension->percentage()))
+            return nullptr;
         if (reading_vertical) {
             vertical_radii.append(maybe_dimension.release_value());
         } else {
@@ -1814,6 +1820,10 @@ RefPtr<CSSStyleValue> Parser::parse_single_shadow_value(TokenStream<ComponentVal
             if (!maybe_blur_radius)
                 continue;
             blur_radius = maybe_blur_radius;
+            if (blur_radius->is_length() && blur_radius->as_length().length().raw_value() < 0)
+                return nullptr;
+            if (blur_radius->is_percentage() && blur_radius->as_percentage().value() < 0)
+                return nullptr;
             tokens.discard_a_token();
 
             // spread distance (optional)
