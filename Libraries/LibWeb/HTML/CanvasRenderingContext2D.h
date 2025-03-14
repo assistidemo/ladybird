@@ -52,7 +52,7 @@ class CanvasRenderingContext2D
     , public CanvasImageSmoothing
     , public CanvasCompositing
     , public CanvasPathDrawingStyles<CanvasRenderingContext2D>
-    , public CanvasTextDrawingStyles<CanvasRenderingContext2D> {
+    , public CanvasTextDrawingStyles<CanvasRenderingContext2D, HTMLCanvasElement> {
 
     WEB_PLATFORM_OBJECT(CanvasRenderingContext2D, Bindings::PlatformObject);
     GC_DECLARE_ALLOCATOR(CanvasRenderingContext2D);
